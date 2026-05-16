@@ -3,26 +3,31 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Services\DashboardService;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
-    public function __construct()
+    protected DashboardService $dashboardService;
+
+    public function __construct(DashboardService $dashboardService)
     {
-        $this->middleware('auth');
+        $this->dashboardService = $dashboardService;
     }
 
     public function index()
     {
         $user = Auth::user();
-        $stats = [
-            'total_revenue' => 0,
-            'total_expenses' => 0,
-            'total_products' => 0,
-            'total_orders' => 0,
-        ];
+        $stats = $this->dashboardService->getStats();
+        $recentInvoices = $this->dashboardService->getRecentInvoices();
+        $recentActivities = $this->dashboardService->getRecentActivities();
+        $topCustomers = $this->dashboardService->getTopCustomers();
+        $salesChartData = $this->dashboardService->getSalesChartData();
+        $expenseChartData = $this->dashboardService->getExpenseChartData();
 
-        return view('dashboard.index', compact('user', 'stats'));
+        return view('dashboard.index', compact(
+            'user', 'stats', 'recentInvoices', 'recentActivities',
+            'topCustomers', 'salesChartData', 'expenseChartData'
+        ));
     }
 }
